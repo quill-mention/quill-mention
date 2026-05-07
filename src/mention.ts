@@ -260,6 +260,7 @@ export class Mention extends Module<MentionOption> {
    * is in progress.
    */
   private existingSourceExecutionToken?: { abandoned: boolean };
+  private escapedMentionCharPos?: number;
   private mentionContainer: HTMLDivElement;
   private mentionList: HTMLUListElement;
 
@@ -375,6 +376,7 @@ export class Mention extends Module<MentionOption> {
       if (this.existingSourceExecutionToken) {
         this.existingSourceExecutionToken.abandoned = true;
       }
+      this.escapedMentionCharPos = this.mentionCharPos;
       this.hideMentionList();
       return false;
     }
@@ -974,6 +976,15 @@ export class Mention extends Module<MentionOption> {
         textAfter.length >= this.options.minChars! &&
         hasValidChars(textAfter, this.getAllowedCharsRegex(mentionChar))
       ) {
+        if (this.escapedMentionCharPos === mentionCharPos) {
+          if (textAfter.length === 0) {
+            this.escapedMentionCharPos = undefined;
+          } else {
+            this.hideMentionList();
+            return;
+          }
+        }
+
         if (this.existingSourceExecutionToken) {
           this.existingSourceExecutionToken.abandoned = true;
         }
@@ -994,12 +1005,16 @@ export class Mention extends Module<MentionOption> {
           mentionChar
         );
       } else {
+        if (textAfter.length === 0) {
+          this.escapedMentionCharPos = undefined;
+        }
         if (this.existingSourceExecutionToken) {
           this.existingSourceExecutionToken.abandoned = true;
         }
         this.hideMentionList();
       }
     } else {
+      this.escapedMentionCharPos = undefined;
       if (this.existingSourceExecutionToken) {
         this.existingSourceExecutionToken.abandoned = true;
       }
