@@ -35,7 +35,10 @@
                 node.appendChild(this.render(data));
             }
             else {
-                node.innerText += data.value;
+                const mentionValue = document.createElement("span");
+                mentionValue.className = "ql-mention-value";
+                mentionValue.innerText = data.value;
+                node.appendChild(mentionValue);
             }
             return MentionBlot.setDataValues(node, data);
         }
@@ -254,6 +257,7 @@
                 if (this.existingSourceExecutionToken) {
                     this.existingSourceExecutionToken.abandoned = true;
                 }
+                this.escapedMentionCharPos = this.mentionCharPos;
                 this.hideMentionList();
                 return false;
             }
@@ -730,6 +734,15 @@
                 const textAfter = textBeforeCursor.substring(mentionCharIndex + mentionChar.length);
                 if (textAfter.length >= this.options.minChars &&
                     hasValidChars(textAfter, this.getAllowedCharsRegex(mentionChar))) {
+                    if (this.escapedMentionCharPos === mentionCharPos) {
+                        if (textAfter.length === 0) {
+                            this.escapedMentionCharPos = undefined;
+                        }
+                        else {
+                            this.hideMentionList();
+                            return;
+                        }
+                    }
                     if (this.existingSourceExecutionToken) {
                         this.existingSourceExecutionToken.abandoned = true;
                     }
@@ -747,6 +760,9 @@
                     }, mentionChar);
                 }
                 else {
+                    if (textAfter.length === 0) {
+                        this.escapedMentionCharPos = undefined;
+                    }
                     if (this.existingSourceExecutionToken) {
                         this.existingSourceExecutionToken.abandoned = true;
                     }
@@ -754,6 +770,7 @@
                 }
             }
             else {
+                this.escapedMentionCharPos = undefined;
                 if (this.existingSourceExecutionToken) {
                     this.existingSourceExecutionToken.abandoned = true;
                 }
