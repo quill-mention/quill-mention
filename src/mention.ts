@@ -496,23 +496,24 @@ export class Mention extends Module<MentionOption> {
     programmaticInsert: boolean,
     overriddenOptions = {}
   ) {
-    const render = data;
-    if (
-      render === null ||
-      this.mentionCharPos === undefined ||
-      this.cursorPos === undefined
-    ) {
+    if (data === null || this.cursorPos === undefined) {
       return;
     }
     const options = { ...this.options, ...overriddenOptions };
 
+    const render = { ...data };
     if (!options.showDenotationChar) {
       render.denotationChar = "";
+    } else if (programmaticInsert && render.denotationChar === undefined) {
+      render.denotationChar = options.mentionDenotationChars?.[0] ?? "";
     }
 
     let insertAtPos: number;
 
     if (!programmaticInsert) {
+      if (this.mentionCharPos === undefined) {
+        return;
+      }
       insertAtPos = this.mentionCharPos;
       this.quill.deleteText(
         this.mentionCharPos,
