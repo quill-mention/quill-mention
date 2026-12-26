@@ -187,7 +187,7 @@ You may retrieve the module from Quill like `quill.getModule('mention')` then ca
 
 | Method                                 | Example                                          | Description                                                 |
 | -------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------- |
-| `insertItem(data, programmaticInsert, overriddenOptions = {})` | `insertItem({id:'123',value:'My Mention'},true, {blotName: "new_blot"})` | Inserts the given mention into the editor.  Also you can override `blotName`, `showDenotationChar` and `spaceAfterInsert` options using `overriddenOptions` param |
+| `insertItem(data, programmaticInsert, overriddenOptions = {})` | `insertItem({ id: '123', value: 'My Mention', denotationChar: '@' }, true)` | Inserts the given mention into the editor. Programmatic inserts use the first configured mention character if `denotationChar` is omitted. Also you can override `blotName`, `showDenotationChar` and `spaceAfterInsert` options using `overriddenOptions` param |
 | `openMenu(denotationChar)`             | `openMenu('@')`                                  | Opens the mentions menu for the given denotation character. |
 
 ### Styling
